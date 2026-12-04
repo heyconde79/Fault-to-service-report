@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fault-to-Service Report — EVT-RAY-3101</title>
+  <style>
+    :root { color-scheme: light; --ink: #202326; --muted: #626a70; --line: #d9dde0; --paper: #f3f4f5; --red: #c8102e; --orange: #ef6c00; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "Segoe UI", Arial, sans-serif; }
+    main { max-width: 1120px; margin: 0 auto; padding: 38px 24px 56px; }
+    header { padding: 30px; border-radius: 18px; color: white; background: linear-gradient(120deg, #202326, #4a4e52); border-bottom: 5px solid var(--red); box-shadow: 0 12px 32px #20232622; }
+    header .eyebrow { color: #ffc4ce; }
+    h1 { margin: 4px 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+    h2 { margin: 0; font-size: 20px; }
+    h3 { margin: 0 0 12px; font-size: 16px; }
+    h4 { margin: 0 0 8px; font-size: 13px; }
+    p { margin: 8px 0; }
+    .eyebrow { margin: 0 0 5px; color: var(--red); font-size: 11px; font-weight: 750; letter-spacing: .13em; }
+    .meta { color: #e2e4e6; font-size: 13px; }
+    .status { display: inline-flex; margin-top: 16px; padding: 6px 12px; border-radius: 999px; background: #ffffff20; font-size: 13px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+    .panel, .metric { border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 4px 14px #17212b08; }
+    .metric { padding: 18px; }
+    .metric .label { color: var(--muted); font-size: 12px; }
+    .metric .value { margin-top: 4px; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+    .panel { margin: 16px 0; padding: 22px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 16px; }
+    .details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .detail { padding: 12px 14px; border-radius: 10px; background: #f5f6f7; }
+    .detail .label { color: var(--muted); font-size: 12px; }
+    .detail .value { font-weight: 650; overflow-wrap: anywhere; }
+    .message { margin: 0; padding: 14px 16px; border-left: 4px solid var(--red); border-radius: 6px; background: #fff0f2; }
+    .muted { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 11px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; }
+    .dashboard-metrics { margin: 0 0 18px; }
+    .scope-label { margin: 0; color: var(--muted); font-size: 13px; }
+    .donut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .donut-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfb; }
+    .donut-layout { display: flex; align-items: center; gap: 16px; }
+    .donut { flex: 0 0 128px; width: 128px; height: 128px; }
+    .donut-total { fill: var(--ink); font-size: 23px; font-weight: 750; }
+    .donut-caption { fill: var(--muted); font-size: 10px; }
+    .donut-legend { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+    .donut-legend li { display: flex; align-items: center; gap: 7px; }
+    .legend-swatch { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; }
+    .chart-empty { margin: 0; padding: 18px 0; }
+    .completeness-note, .demo-note { font-size: 12px; }
+    .report-table-wrap { overflow-x: auto; }
+    .fault-table { min-width: 920px; font-size: 12px; }
+    .fault-table th { white-space: nowrap; }
+    .fault-table small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .badge { display: inline-block; padding: 3px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .severity-high, .completeness-missing { color: #8f0b20; background: #fff0f2; border-color: #efc3cb; }
+    .severity-medium, .completeness-review { color: #914400; background: #fff4e8; border-color: #f1d0ab; }
+    .severity-low, .completeness-complete, .status-closed { color: #41474c; background: #eff1f2; border-color: #d8dcdf; }
+    .severity-unknown, .status-unknown { color: #41474c; background: #f3f4f5; border-color: #d8dcdf; }
+    .status-open { color: #8f0b20; background: #fff0f2; border-color: #efc3cb; }
+    pre { max-width: 100%; overflow: auto; margin: 0; padding: 14px; border-radius: 9px; background: #101c27; color: #d7e5eb; font: 12px/1.55 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .trace-item { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; }
+    .trace-item summary { padding: 12px 14px; cursor: pointer; font-weight: 650; }
+    .trace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 12px 12px; }
+    footer { padding: 14px 2px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 700px) { main { padding: 18px 12px 32px; } .grid, .donut-grid { grid-template-columns: 1fr; } .details-grid, .trace-grid { grid-template-columns: 1fr; } .section-heading { align-items: start; flex-direction: column; } .donut-layout { flex-wrap: wrap; } header, .panel { padding: 19px; } }
+    @media print { body { background: white; } main { max-width: none; padding: 0; } header, .panel, .metric { box-shadow: none; } .trace-item { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">TMHNA · FICTIONAL DATA DEMONSTRATION</p>
+    <h1>Telematics Faults &amp; Service</h1>
+    <p class="meta">Event EVT-RAY-3101 · Generated 2026-12-03 11:36 US Eastern Standard Time</p>
+    <span class="status">Ready for human approval</span>
+  </header>
+  <section class="panel dashboard-panel">
+    <div class="section-heading">
+      <div><p class="eyebrow">DASHBOARD SNAPSHOT</p><h2>Current mock telematics faults</h2></div>
+      <p class="scope-label">Site filter: <strong>All locations</strong></p>
+    </div>
+    <div class="grid dashboard-metrics">
+      <div class="metric"><div class="label">Open faults</div><div class="value">10</div></div>
+      <div class="metric"><div class="label">High-severity open faults</div><div class="value">5</div></div>
+      <div class="metric"><div class="label">Open reports needing review</div><div class="value">3</div></div>
+    </div>
+    <div class="donut-grid">
+      <div class="donut-card"><h3>Open faults by severity</h3><div class="donut-layout"><svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Open faults by severity: 10 open faults"><circle cx="60" cy="60" r="42" fill="none" stroke="#c8102e" stroke-width="16" stroke-dasharray="131.95 131.95" stroke-dashoffset="-0.00" transform="rotate(-90 60 60)"></circle><circle cx="60" cy="60" r="42" fill="none" stroke="#ef6c00" stroke-width="16" stroke-dasharray="79.17 184.73" stroke-dashoffset="-131.95" transform="rotate(-90 60 60)"></circle><circle cx="60" cy="60" r="42" fill="none" stroke="#73777a" stroke-width="16" stroke-dasharray="52.78 211.12" stroke-dashoffset="-211.12" transform="rotate(-90 60 60)"></circle><text x="60" y="59" text-anchor="middle" class="donut-total">10</text><text x="60" y="75" text-anchor="middle" class="donut-caption">open</text></svg><ul class="donut-legend"><li><span class="legend-swatch" style="background:#c8102e"></span>High <strong>5</strong></li><li><span class="legend-swatch" style="background:#ef6c00"></span>Medium <strong>3</strong></li><li><span class="legend-swatch" style="background:#73777a"></span>Low <strong>2</strong></li></ul></div></div>
+      <div class="donut-card"><h3>Open report completeness</h3><div class="donut-layout"><svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Open report completeness: 10 open faults"><circle cx="60" cy="60" r="42" fill="none" stroke="#73777a" stroke-width="16" stroke-dasharray="184.73 79.17" stroke-dashoffset="-0.00" transform="rotate(-90 60 60)"></circle><circle cx="60" cy="60" r="42" fill="none" stroke="#ef6c00" stroke-width="16" stroke-dasharray="52.78 211.12" stroke-dashoffset="-184.73" transform="rotate(-90 60 60)"></circle><circle cx="60" cy="60" r="42" fill="none" stroke="#c8102e" stroke-width="16" stroke-dasharray="26.39 237.50" stroke-dashoffset="-237.50" transform="rotate(-90 60 60)"></circle><text x="60" y="59" text-anchor="middle" class="donut-total">10</text><text x="60" y="75" text-anchor="middle" class="donut-caption">open</text></svg><ul class="donut-legend"><li><span class="legend-swatch" style="background:#73777a"></span>Complete <strong>7</strong></li><li><span class="legend-swatch" style="background:#ef6c00"></span>Needs Review <strong>2</strong></li><li><span class="legend-swatch" style="background:#c8102e"></span>Missing Information <strong>1</strong></li></ul></div></div>
+    </div>
+    <p class="muted completeness-note">Completeness: Complete = required mock fields present; Needs Review = technician validation requested; Missing Information = report fields are absent. Closed records are included in the list for context, but not in open-fault metrics or charts.</p>
+    <div class="report-table-wrap"><table class="fault-table">
+      <thead><tr><th>Fault / event</th><th>Description</th><th>Equipment</th><th>Site</th><th>Detected</th><th>Severity</th><th>Report</th><th>Status</th></tr></thead>
+      <tbody><tr><td><strong>TMH-DEMO-401</strong><small>EVT-HD-4101</small></td><td>Synthetic heavy-duty service alert awaiting technician review.</td><td>Toyota Core Electric Demo HD<small>Asset TMH-HD01</small></td><td>Toyota Material Handling Heavy Duty — East Chicago, Indiana</td><td>2026-12-03 09:23:00 UTC</td><td><span class="badge severity-high">High</span></td><td><span class="badge completeness-review">Needs Review<small>Technician confirmation</small></span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>RAY-DEMO-999</strong><small>EVT-RAY-3102</small></td><td>Synthetic, unrecognized Raymond demo fault code.</td><td>Raymond 8210 Pallet Truck<small>Asset RAY-R221</small></td><td>Raymond — Muscatine, Iowa</td><td>2026-12-03 09:14:00 UTC</td><td><span class="badge severity-high">High</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>RAY-DEMO-999</strong><small>EVT-RAY-2101</small></td><td>Synthetic, unrecognized Raymond demo fault code.</td><td>Raymond 8210 Pallet Truck<small>Asset RAY-R222</small></td><td>Raymond — Greene, New York</td><td>2026-12-03 08:45:00 UTC</td><td><span class="badge severity-high">High</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>TMH-MOCK-101</strong><small>EVT-TMH-1101</small></td><td>Repeat hydraulic temperature alert; compare with prior demo service history.</td><td>Toyota 8FBE20<small>Asset TMH-T104</small></td><td>TMHNA / TMH — Columbus, Indiana</td><td>2026-12-03 08:16:00 UTC</td><td><span class="badge severity-high">High</span></td><td><span class="badge completeness-review">Needs Review<small>Technician confirmation</small></span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>RAY-MOCK-205</strong><small>EVT-RAY-2001</small></td><td>Drive-wheel temperature alert; service review recommended.</td><td>Raymond 8210 Pallet Truck<small>Asset RAY-R220</small></td><td>Raymond — Greene, New York</td><td>2026-12-01 09:05:00 UTC</td><td><span class="badge severity-high">High</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>TMH-DEMO-501</strong><small>EVT-KN-5101</small></td><td>Synthetic service alert at the Konstant demo location.</td><td>Toyota 8FBE20<small>Asset TMH-KN01</small></td><td>Konstant — Brantford, Ontario, Canada</td><td>2026-12-03 09:31:00 UTC</td><td><span class="badge severity-medium">Medium</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>RAY-DEMO-301</strong><small>EVT-RAY-3101</small></td><td>Synthetic drive-system service alert; report fields are complete.</td><td>Raymond 8210 Pallet Truck<small>Asset RAY-R221</small></td><td>Raymond — Muscatine, Iowa</td><td>2026-12-03 09:02:00 UTC</td><td><span class="badge severity-medium">Medium</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>TMH-MOCK-101</strong><small>EVT-TMH-1001</small></td><td>Hydraulic temperature alert; inspect per approved service procedure.</td><td>Toyota 8FBE20<small>Asset TMH-T104</small></td><td>TMHNA / TMH — Columbus, Indiana</td><td>2026-12-01 08:42:00 UTC</td><td><span class="badge severity-medium">Medium</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>TMH-DEMO-502</strong><small>EVT-KN-5102</small></td><td>Synthetic follow-up alert at the Konstant demo location.</td><td>Toyota 8FBE20<small>Asset TMH-KN01</small></td><td>Konstant — Brantford, Ontario, Canada</td><td>2026-12-03 09:46:00 UTC</td><td><span class="badge severity-low">Low</span></td><td><span class="badge completeness-complete">Complete</span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>TMH-DEMO-102</strong><small>EVT-TMH-1102</small></td><td>Synthetic report is missing technician notes and operating hours.</td><td>Toyota 8FBE20<small>Asset TMH-T105</small></td><td>TMHNA / TMH — Columbus, Indiana</td><td>2026-12-03 08:32:00 UTC</td><td><span class="badge severity-low">Low</span></td><td><span class="badge completeness-missing">Missing Information<small>Technician notes; operating hours</small></span></td><td><span class="badge status-open">Open</span></td></tr><tr><td><strong>RAY-MOCK-205</strong><small>EVT-RAY-2102</small></td><td>Closed demo event retained for status-history display.</td><td>Raymond 8210 Pallet Truck<small>Asset RAY-R220</small></td><td>Raymond — Greene, New York</td><td>2026-12-02 16:20:00 UTC</td><td><span class="badge severity-low">Low</span></td><td><span class="badge completeness-review">Needs Review<small>Close-out note</small></span></td><td><span class="badge status-closed">Closed</span></td></tr><tr><td><strong>TMH-DEMO-999</strong><small>EVT-HD-4102</small></td><td>Closed demo event with incomplete report details.</td><td>Toyota Core Electric Demo HD<small>Asset TMH-HD02</small></td><td>Toyota Material Handling Heavy Duty — East Chicago, Indiana</td><td>2026-12-02 12:40:00 UTC</td><td><span class="badge severity-low">Low</span></td><td><span class="badge completeness-missing">Missing Information<small>Operator notes; attachment</small></span></td><td><span class="badge status-closed">Closed</span></td></tr></tbody>
+    </table></div>
+    <p class="muted demo-note">All fault codes and guidance shown are synthetic demo content, not verified OEM information. Unknown codes require review rather than guessed repair steps.</p>
+  </section>
+  <div class="grid">
+    <div class="metric"><div class="label">Fault severity</div><div class="value">Medium</div></div>
+    <div class="metric"><div class="label">Equipment</div><div class="value">Raymond · RAY-R221</div></div>
+    <div class="metric"><div class="label">Recommended part availability</div><div class="value">4</div></div>
+  </div>
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">CASE OVERVIEW</p><h2>Event and asset</h2></div></div>
+    <p class="message">The proposed service request passed deterministic checks and is awaiting a named human approver.</p>
+    <div class="details-grid" style="margin-top:16px">
+      <div class="detail"><div class="label">Fault code</div><div class="value">RAY-DEMO-301</div></div>
+      <div class="detail"><div class="label">Source and time</div><div class="value">iWAREHOUSE · 2026-12-03T09:02:00Z</div></div>
+      <div class="detail"><div class="label">Description</div><div class="value">Synthetic drive-system service alert; report fields are complete.</div></div>
+      <div class="detail"><div class="label">Model and site</div><div class="value">8210 Pallet Truck · Muscatine Demo Center</div></div>
+      <div class="detail"><div class="label">Report completeness</div><div class="value">Complete · Missing fields: —</div></div>
+      <div class="detail"><div class="label">Mock/demo guidance</div><div class="value">DEMO GUIDANCE ONLY: follow approved site procedures and route the case to a qualified technician. No operating or repair instructions are provided.</div></div>
+      <div class="detail"><div class="label">Recommended part</div><div class="value">RAY-DEMO-KIT-01 · Synthetic demo service kit</div></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">SERVICE CONTEXT</p><h2>Recent service history</h2></div></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Summary</th><th>Technician</th><th>Outcome</th></tr></thead><tbody><tr><td colspan="4" class="muted">No service history available.</td></tr></tbody></table></div>
+  </section>
+  <section class="panel"><div class="section-heading"><div><p class="eyebrow">PROPOSED SERVICE REQUEST</p><h2>Draft payload</h2></div></div><pre>{
+  &quot;event_id&quot;: &quot;EVT-RAY-3101&quot;,
+  &quot;equipment_id&quot;: &quot;RAY-R221&quot;,
+  &quot;fault_code&quot;: &quot;RAY-DEMO-301&quot;,
+  &quot;priority&quot;: &quot;MEDIUM&quot;,
+  &quot;summary&quot;: &quot;Raymond 8210 Pallet Truck service review for Synthetic drive-system service alert. Guidance: DEMO GUIDANCE ONLY: follow approved site procedures and route the case to a qualified technician. No operating or repair instructions are provided.&quot;,
+  &quot;part_id&quot;: &quot;RAY-DEMO-KIT-01&quot;,
+  &quot;part_quantity&quot;: 1
+}</pre><p class="muted">A mock draft is created only after explicit human approval.</p></section>
+  
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">AUDITABLE TOOL ACTIVITY</p><h2>MCP call trace</h2></div></div>
+    <details class="trace-item"><summary>1. get_open_fault</summary><div class="trace-grid"><section><h4>Arguments</h4><pre>{
+  &quot;event_id&quot;: &quot;EVT-RAY-3101&quot;
+}</pre></section><section><h4>Result</h4><pre>{
+  &quot;fault&quot;: {
+    &quot;completeness_status&quot;: &quot;Complete&quot;,
+    &quot;description&quot;: &quot;Synthetic drive-system service alert; report fields are complete.&quot;,
+    &quot;equipment_id&quot;: &quot;RAY-R221&quot;,
+    &quot;event_id&quot;: &quot;EVT-RAY-3101&quot;,
+    &quot;event_time&quot;: &quot;2026-12-03T09:02:00Z&quot;,
+    &quot;fault_code&quot;: &quot;RAY-DEMO-301&quot;,
+    &quot;missing_fields&quot;: &quot;&quot;,
+    &quot;review_note&quot;: &quot;Complete synthetic report with mock approved demo guidance.&quot;,
+    &quot;severity&quot;: &quot;Medium&quot;,
+    &quot;site_name&quot;: &quot;Raymond — Muscatine, Iowa&quot;,
+    &quot;source_system&quot;: &quot;iWAREHOUSE&quot;,
+    &quot;status&quot;: &quot;OPEN&quot;
+  },
+  &quot;ok&quot;: true
+}</pre></section></div></details><details class="trace-item"><summary>2. get_equipment</summary><div class="trace-grid"><section><h4>Arguments</h4><pre>{
+  &quot;equipment_id&quot;: &quot;RAY-R221&quot;
+}</pre></section><section><h4>Result</h4><pre>{
+  &quot;equipment&quot;: {
+    &quot;brand&quot;: &quot;Raymond&quot;,
+    &quot;dealer&quot;: &quot;Demo Raymond Support Center - Midwest&quot;,
+    &quot;equipment_id&quot;: &quot;RAY-R221&quot;,
+    &quot;in_service_date&quot;: &quot;2024-02-12&quot;,
+    &quot;model&quot;: &quot;8210 Pallet Truck&quot;,
+    &quot;serial_number&quot;: &quot;MOCK-RAY-000221&quot;,
+    &quot;site&quot;: &quot;Muscatine Demo Center&quot;,
+    &quot;warranty_status&quot;: &quot;Active&quot;
+  },
+  &quot;ok&quot;: true
+}</pre></section></div></details><details class="trace-item"><summary>3. get_service_history</summary><div class="trace-grid"><section><h4>Arguments</h4><pre>{
+  &quot;equipment_id&quot;: &quot;RAY-R221&quot;
+}</pre></section><section><h4>Result</h4><pre>{
+  &quot;ok&quot;: true,
+  &quot;service_history&quot;: []
+}</pre></section></div></details><details class="trace-item"><summary>4. get_fault_guidance</summary><div class="trace-grid"><section><h4>Arguments</h4><pre>{
+  &quot;fault_code&quot;: &quot;RAY-DEMO-301&quot;,
+  &quot;brand&quot;: &quot;Raymond&quot;
+}</pre></section><section><h4>Result</h4><pre>{
+  &quot;guidance&quot;: {
+    &quot;approved&quot;: 1,
+    &quot;brand&quot;: &quot;Raymond&quot;,
+    &quot;fault_code&quot;: &quot;RAY-DEMO-301&quot;,
+    &quot;guidance&quot;: &quot;DEMO GUIDANCE ONLY: follow approved site procedures and route the case to a qualified technician. No operating or repair instructions are provided.&quot;,
+    &quot;recommended_part_id&quot;: &quot;RAY-DEMO-KIT-01&quot;,
+    &quot;source_reference&quot;: &quot;SYNTHETIC DEMO REFERENCE — NOT OEM GUIDANCE&quot;,
+    &quot;title&quot;: &quot;Synthetic drive-system service alert&quot;
+  },
+  &quot;ok&quot;: true
+}</pre></section></div></details><details class="trace-item"><summary>5. check_parts</summary><div class="trace-grid"><section><h4>Arguments</h4><pre>{
+  &quot;part_id&quot;: &quot;RAY-DEMO-KIT-01&quot;,
+  &quot;location&quot;: &quot;Muscatine Demo Center&quot;
+}</pre></section><section><h4>Result</h4><pre>{
+  &quot;in_stock&quot;: true,
+  &quot;inventory&quot;: {
+    &quot;available_quantity&quot;: 4,
+    &quot;brand&quot;: &quot;Raymond&quot;,
+    &quot;description&quot;: &quot;Synthetic demo service kit&quot;,
+    &quot;last_updated&quot;: &quot;2026-12-03T08:00:00Z&quot;,
+    &quot;location&quot;: &quot;Muscatine Demo Center&quot;,
+    &quot;part_id&quot;: &quot;RAY-DEMO-KIT-01&quot;
+  },
+  &quot;ok&quot;: true
+}</pre></section></div></details>
+  </section>
+  <footer>This report uses fictional local demo data only. It is not an equipment-control or safety system and does not connect to SAP or physical equipment.</footer>
+</main>
+</body>
+</html>

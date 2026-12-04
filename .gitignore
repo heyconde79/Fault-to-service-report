@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+tmhna_mock.db
+tmhna_mock.db-*
+.env
+.streamlit/secrets.toml

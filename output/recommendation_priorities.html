@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TMHNA AI Recommendation Priorities</title>
+  <style>
+    :root { color-scheme: light; --ink: #17212b; --muted: #647383; --line: #dce4e8; --paper: #f3f6f7; --teal: #087e83; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 "Segoe UI", Arial, sans-serif; }
+    main { max-width: 1040px; margin: auto; padding: 38px 24px 54px; }
+    header { padding: 32px; border-radius: 18px; color: white; background: linear-gradient(120deg, #123744, #087e83); }
+    header .eyebrow { color: #b6e4df; }
+    h1 { max-width: 760px; margin: 5px 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+    h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.25; }
+    h3 { margin: 0 0 7px; font-size: 14px; }
+    p { margin: 8px 0; }
+    .eyebrow { margin: 0 0 5px; font-size: 11px; font-weight: 750; letter-spacing: .13em; }
+    .lede { max-width: 760px; color: #e0eeee; font-size: 17px; }
+    .priority { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 20px; margin-top: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 5px 18px #17212b08; }
+    .priority-01 { border-top: 5px solid var(--teal); }
+    .priority-number { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: #e7f4f3; color: var(--teal); font-size: 18px; font-weight: 800; }
+    .priority-content .eyebrow { color: var(--teal); }
+    .recommendation { color: #354653; font-size: 16px; }
+    .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
+    ul { margin: 0; padding-left: 19px; color: #435361; }
+    li { margin: 4px 0; }
+    .decision { margin: 18px 0 0; padding: 12px 14px; border-left: 3px solid #a8c9c8; background: #f2f7f7; color: #354653; }
+    .roadmap { margin-top: 22px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .roadmap ol { margin-bottom: 0; }
+    footer { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 680px) { main { padding: 18px 12px 32px; } header { padding: 23px; } .priority { grid-template-columns: 1fr; gap: 12px; padding: 19px; } .columns { grid-template-columns: 1fr; gap: 14px; } }
+    @media print { body { background: white; } main { max-width: none; padding: 0; } header, .priority, .roadmap { box-shadow: none; break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">TMHNA · RECOMMENDATION</p>
+    <h1>Lead with product availability and order risk</h1>
+    <p class="lede">Prioritize measurable commercial impact first, build the shared data foundation that enables it, and treat technician service support as a distinct customer-service opportunity.</p>
+  </header>
+  <article class="priority priority-01">
+  <div class="priority-number">01</div>
+  <div class="priority-content">
+    <p class="eyebrow">PRIORITY 01</p>
+    <h2>Product availability and order-risk assistant</h2>
+    <p class="recommendation">Make this the lead business use case. Connect demand, dealer orders, inventory, supplier constraints, and production capacity to identify products at risk of being unavailable and show the affected orders.</p>
+    <div class="columns">
+      <section><h3>What to do</h3><ul><li>Explain the demand, supply, and capacity signals behind each risk.</li><li>Show affected dealer orders and the likely service or revenue exposure.</li><li>Compare options such as allocation changes, supplier follow-up, or a production-plan adjustment.</li></ul></section>
+      <section><h3>How to measure</h3><ul><li>Order fill rate</li><li>On-time delivery</li><li>Backlog</li><li>Lost sales due to availability</li><li>Forecast accuracy</li></ul></section>
+    </div>
+    <p class="decision"><strong>Decision boundary:</strong> The assistant recommends and explains options. An authorized planner decides whether to change allocations or production plans.</p>
+  </div>
+</article><article class="priority priority-02">
+  <div class="priority-number">02</div>
+  <div class="priority-content">
+    <p class="eyebrow">PRIORITY 02</p>
+    <h2>Shared Toyota–Raymond data and integration foundation</h2>
+    <p class="recommendation">Harmonize the core identifiers and interfaces needed to connect availability, orders, telematics, service, and ERP workflows.</p>
+    <div class="columns">
+      <section><h3>What to do</h3><ul><li>Agree on shared definitions for products, dealers, orders, and locations.</li><li>Standardize shared data and interfaces where that improves coordination.</li><li>Preserve brand-specific processes where they serve customers better.</li></ul></section>
+      <section><h3>How to measure</h3><ul><li>Identifier and mapping coverage</li><li>Data completeness and freshness</li><li>Integration reliability</li><li>Time to reconcile cross-brand records</li></ul></section>
+    </div>
+    <p class="decision"><strong>Decision boundary:</strong> Treat the foundation as an enabling capability for the business use cases, not as a reason to force every brand process into one model.</p>
+  </div>
+</article><article class="priority priority-03">
+  <div class="priority-number">03</div>
+  <div class="priority-content">
+    <p class="eyebrow">PRIORITY 03</p>
+    <h2>Technician service copilot, integrated with existing tools</h2>
+    <p class="recommendation">Keep technician support as a separate customer-service benefit stream, not as the primary market-share initiative.</p>
+    <div class="columns">
+      <section><h3>What to do</h3><ul><li>If technicians already use Squid AI, investigate an integration or extension first.</li><li>Validate the workflow with technicians and service leaders before expanding.</li><li>Do not recommend a new assistant until existing-tool fit is understood.</li></ul></section>
+      <section><h3>How to measure</h3><ul><li>Time to diagnose or route a service case</li><li>First-time fix rate</li><li>Technician adoption and satisfaction</li><li>Service response time</li></ul></section>
+    </div>
+    <p class="decision"><strong>Decision boundary:</strong> Evaluate its customer-service outcomes separately from the product availability and market-share objective.</p>
+  </div>
+</article>
+  <section class="roadmap">
+    <p class="eyebrow" style="color:#087e83">SUGGESTED SEQUENCE</p>
+    <h2>Start focused, then scale on evidence</h2>
+    <ol>
+      <li>Baseline the availability KPIs and map the identifiers required to connect orders, inventory, suppliers, and capacity.</li>
+      <li>Pilot risk visibility and planner-reviewed options for a defined product and dealer-order group.</li>
+      <li>Expand integrations and coverage only after planners validate data quality, recommendation usefulness, and measurable outcomes.</li>
+      <li>Evaluate technician-tool integration, including Squid AI fit if it is already in use, as a separate workstream.</li>
+    </ol>
+  </section>
+  <footer>Recommendations are decision support. They do not authorize order allocation, production-plan changes, or service actions. Validate data access, governance, and KPI baselines before implementation.</footer>
+</main>
+</body>
+</html>
